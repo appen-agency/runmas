@@ -4,16 +4,16 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SEASON = { first: "2026-12-01", lastStart: "2026-12-20", last: "2026-12-31" };
 
 const DAYS = [
-  { gift: "A partridge in a pear tree", emoji: "🍐", quest: "Run past a tree. Pick a good one." },
-  { gift: "Two turtle doves", emoji: "🕊️", quest: "Run with a buddy (two legs or four)." },
+  { gift: "A partridge in a pear tree", emoji: "🍐", quest: "Go past a tree. Pick a good one." },
+  { gift: "Two turtle doves", emoji: "🕊️", quest: "Go with a buddy (two legs or four)." },
   { gift: "Three French hens", emoji: "🐔", quest: "Throw in 3 surges of 30 seconds." },
-  { gift: "Four calling birds", emoji: "📞", quest: "Send someone a voice note mid-run." },
-  { gift: "Five gold rings", emoji: "💍", quest: "Run 5 laps of something: a park, a block, a car park." },
-  { gift: "Six geese a-laying", emoji: "🪿", quest: "Finish with 6 strides." },
-  { gift: "Seven swans a-swimming", emoji: "🦢", quest: "Run past water: river, canal, lake or puddle." },
+  { gift: "Four calling birds", emoji: "📞", quest: "Send someone a voice note on the way round." },
+  { gift: "Five gold rings", emoji: "💍", quest: "Do 5 laps of something: a park, a block, a car park." },
+  { gift: "Six geese a-laying", emoji: "🪿", quest: "Finish with 6 quick bursts." },
+  { gift: "Seven swans a-swimming", emoji: "🦢", quest: "Go past water: river, canal, lake or puddle." },
   { gift: "Eight maids a-milking", emoji: "🥛", quest: "Earn a hot chocolate stop." },
   { gift: "Nine ladies dancing", emoji: "💃", quest: "9 minutes of fartlek: speed up whenever the music tells you." },
-  { gift: "Ten lords a-leaping", emoji: "🦵", quest: "10 hill sprints. Leap optional." },
+  { gift: "Ten lords a-leaping", emoji: "🦵", quest: "10 hill repeats. Leap optional." },
   { gift: "Eleven pipers piping", emoji: "🎶", quest: "Festive playlist only. No exceptions." },
   { gift: "Twelve drummers drumming", emoji: "🥁", quest: "12 minutes at tempo. Feel the beat." },
 ];
@@ -222,8 +222,8 @@ async function statsHTML() {
   const { data } = await sb.rpc("runmas_stats");
   const s = data?.[0] || { players: 0, running_today: 0, finishers: 0 };
   return `<div class="stats">
-    <div class="stat"><b>${s.players}</b><span>runners signed up</span></div>
-    <div class="stat"><b>${s.running_today}</b><span>ran today</span></div>
+    <div class="stat"><b>${s.players}</b><span>players signed up</span></div>
+    <div class="stat"><b>${s.running_today}</b><span>out today</span></div>
     <div class="stat"><b>${s.finishers}</b><span>finished all 12</span></div>
   </div>`;
 }
@@ -237,9 +237,9 @@ async function renderLanding() {
   const lastStartLeft = Math.max(0, Math.round((Date.parse(SEASON.lastStart) - Date.parse(localNow("Europe/London").date)) / 864e5));
   $app.innerHTML = `
     <section class="hero">
-      <div class="kicker">December 2026 · a festive running streak</div>
+      <div class="kicker">December 2026 · a festive run or walk streak</div>
       <h1>The 12 Days<br>of <em>Runmas</em></h1>
-      <p class="lede">Pick any 12 days in a row in December. Each day, run the verse. Collect all 364 gifts from the song.</p>
+      <p class="lede">Pick any 12 days in a row in December. Each day, run or walk the verse. Collect all 364 gifts from the song.</p>
       <a class="btn" href="#join">Join the fun 🎄</a>
       ${lastStartLeft > 0 ? `<p class="muted small" style="margin-top:12px">${lastStartLeft} days left to start your streak</p>` : ""}
     </section>
@@ -249,12 +249,12 @@ async function renderLanding() {
       <ol class="steps">
         <li><div><b>Pick your pace.</b> Choose a tier below. Day N means N of your units.</div></li>
         <li><div><b>Start any day from 1 to 20 December.</b> Your 12 days must be back to back. Miss one and you start again.</div></li>
-        <li><div><b>Log each run.</b> Day N earns that verse's gifts: 1, then 3, then 6… all the way to 364.</div></li>
+        <li><div><b>Log each day.</b> Day N earns that verse's gifts: 1, then 3, then 6… all the way to 364.</div></li>
         <li><div><b>Go further for bonus gifts.</b> Every extra unit beyond the day's target earns +1 🎁 (up to 12 a day). So Day 1 can be part of your usual 5k.</div></li>
         <li><div><b>Do the side quest</b> for each day's gift for another bonus 🎁, and team up in a flock with friends.</div></li>
       </ol>
     </section>
-    <section><h2>Choose your tier</h2>${tiersHTML(null, false)}</section>
+    <section><h2>Choose your tier</h2><p class="muted">Walking counts! Run, walk or mix the two. Partridge suits most walkers.</p>${tiersHTML(null, false)}</section>
     <section><h2>The twelve gifts</h2>${giftsList()}</section>
     <section class="card" id="join">${signInHTML()}</section>
     <section class="card"><h2>Leaderboard</h2><div id="lb"></div></section>`;
@@ -347,7 +347,7 @@ function renderOnboarding() {
   });
   document.getElementById("cancel")?.addEventListener("click", renderDashboard);
   document.getElementById("deleteAccount").addEventListener("click", async (e) => {
-    if (!confirm("Delete your account? This permanently removes your email, profile and every run you've logged. It can't be undone.")) return;
+    if (!confirm("Delete your account? This permanently removes your email, profile and every day you've logged. It can't be undone.")) return;
     await busy(e.currentTarget, async () => {
       const { error } = await sb.rpc("delete_account");
       if (error) return fail(error);
@@ -379,7 +379,7 @@ function todayCardHTML(st) {
       return `<div class="today"><div class="day">Day ${st.last.day_number} done ✅</div>
         <div class="gift">${DAYS[st.last.day_number - 1].emoji} ${esc(DAYS[st.last.day_number - 1].gift)}</div>
         <p class="muted">+${logGifts(st.last)} gifts${st.last.bonus ? ` (incl. ${st.last.bonus} distance bonus)` : ""}</p>
-        <p><button class="btn gold" type="button" data-daycard="${st.last.day_number}">📸 Image for your Strava run</button></p>
+        <p><button class="btn gold" type="button" data-daycard="${st.last.day_number}">📸 Image for your Strava activity</button></p>
         <p class="muted small">Save it to your photos, then add it to the activity in Strava.</p>
         <p class="muted">Tomorrow is Day ${next}: ${targetText(p.unit, next)}, and ${esc(DAYS[next - 1].gift.toLowerCase())}.</p></div>`;
     }
@@ -391,7 +391,7 @@ function todayCardHTML(st) {
   const d = DAYS[n - 1];
   const broken = !st.alive && st.last && !focusY && n === 1;
   return `<div class="today">
-    ${broken ? `<div class="notice bad">💔 Your last streak ended on Day ${st.last.day_number}. Run today to start again. You can start any day up to 20 December.</div>` : ""}
+    ${broken ? `<div class="notice bad">💔 Your last streak ended on Day ${st.last.day_number}. Get out today to start again. You can start any day up to 20 December.</div>` : ""}
     ${st.mustLogYesterdayFirst ? `<div class="notice">⏰ You haven't logged yesterday. Log Day ${n} before midday or your streak resets.</div>` : ""}
     <div class="day">${focusY ? `Yesterday · ${prettyDate(st.yesterday)}` : `Today · ${prettyDate(st.today)}`} · Day ${n} of 12</div>
     <div class="target">${targetText(p.unit, n)}</div>
@@ -403,11 +403,11 @@ function todayCardHTML(st) {
         <span class="muted small" id="bonusHint">Hit ${targetText(p.unit, n)} for the verse. +1 🎁 for every extra ${unitOf(p.unit).per === 1 ? "" : unitOf(p.unit).per + " "}${unitOf(p.unit).unit}, up to 12.</span>
       </label>
       <label class="check"><input type="checkbox" name="quest"> I did the side quest (+1 🎁)</label>
-      <label class="field">Link to your run <span class="muted small">(optional: Strava, Garmin, anywhere)</span>
+      <label class="field">Link to your activity <span class="muted small">(optional: Strava, Garmin, anywhere)</span>
         <input type="url" name="link" placeholder="https://" inputmode="url"></label>
-      <button class="btn block" type="submit">I ran it! +${giftsFor(n)} gifts</button>
+      <button class="btn block" type="submit">Done it! +${giftsFor(n)} gifts</button>
     </form>
-    ${!st.mustLogYesterdayFirst && st.canLogYesterday && !focusY ? `<p class="small" style="margin-top:12px"><button class="link" id="toYesterday" type="button">Ran yesterday too? Log it as Day 1 instead</button></p>` : ""}
+    ${!st.mustLogYesterdayFirst && st.canLogYesterday && !focusY ? `<p class="small" style="margin-top:12px"><button class="link" id="toYesterday" type="button">Went out yesterday too? Log it as Day 1 instead</button></p>` : ""}
     ${focusY && !st.mustLogYesterdayFirst && st.canLogToday ? `<p class="small" style="margin-top:12px"><button class="link" id="toToday" type="button">Back to today</button></p>` : ""}
   </div>`;
 }
@@ -504,7 +504,7 @@ function bindDashboard(st, done) {
       const ok = !amt.value || Number(amt.value) >= targetAmount(unit, n);
       const b = bonusFor(unit, n, amt.value);
       const quest = logForm.elements.quest.checked ? 1 : 0;
-      btn.textContent = ok ? `I ran it! +${giftsFor(n) + b + quest} gifts` : `Day ${n} needs ${targetText(unit, n)}`;
+      btn.textContent = ok ? `Done it! +${giftsFor(n) + b + quest} gifts` : `Day ${n} needs ${targetText(unit, n)}`;
       btn.disabled = !ok;
       document.getElementById("bonusHint").textContent = b > 0
         ? `🎁 +${b} distance bonus${b === 12 ? " (max)" : ""}`
@@ -567,9 +567,9 @@ async function renderLeaderboard(el, full) {
   const flockId = state.lbTab === "flock" && state.flock ? state.flock.id : null;
   const { data, error } = await sb.rpc("leaderboard", { p_flock: flockId, p_limit: full ? 100 : 10 });
   if (error) { el.innerHTML = `<p class="muted">Couldn't load the leaderboard.</p>`; return; }
-  if (!data?.length) { el.innerHTML = `<p class="muted">No runs logged yet. Be the first! 🎄</p>`; return; }
+  if (!data?.length) { el.innerHTML = `<p class="muted">Nothing logged yet. Be the first! 🎄</p>`; return; }
   const label = (r) => r.status === "complete" ? "⭐ 12/12" : r.status === "active" ? `🔥 Day ${r.days}` : `💔 ${r.days}/12`;
-  el.innerHTML = `<table class="lb"><thead><tr><th>#</th><th>Runner</th><th>Streak</th><th class="num">Gifts</th></tr></thead><tbody>
+  el.innerHTML = `<table class="lb"><thead><tr><th>#</th><th>Player</th><th>Streak</th><th class="num">Gifts</th></tr></thead><tbody>
     ${data.map((r, i) => `<tr class="${r.is_me ? "me" : ""}"><td>${i + 1}</td>
       <td>${esc(r.display_name)}${r.flock_name && !flockId ? `<span class="flock">🐑 ${esc(r.flock_name)}</span>` : ""}</td>
       <td>${label(r)}</td><td class="num">${r.gifts}</td></tr>`).join("")}

@@ -44,10 +44,11 @@ Sign in on your phone, set up a profile, log Day 1 (it works from 1 December), c
 - Yesterday can be logged until 12:00 local time.
 - A missed day breaks the streak. The next run starts a new attempt, and the leaderboard keeps your best.
 - Gifts: Day N = N(N+1)/2, plus 1 per side quest. A full streak is 364 before bonuses.
-- Distance bonus: the runner can enter how far they went (in their tier's unit). Each whole extra unit beyond the day's target earns +1 gift, up to 12 a day. Anything under the target is rejected.
+- Walking counts, on the same tiers. The wording says "run or walk" throughout.
+- Distance bonus: the player can enter how far they went (in their tier's unit). Each whole extra unit beyond the day's target earns +1 gift, up to 12 a day. Anything under the target is rejected.
 
 ## Strava images
-Each logged day gets a 1080×1350 "Day N" image (📸 buttons). On a phone it opens the share sheet, so runners can tap Save Image and then add it to the activity in the Strava app. On desktop it downloads. No Strava API is involved.
+Each logged day gets a 1080×1350 "Day N" image (📸 buttons). On a phone it opens the share sheet, so players can tap Save Image and then add it to the activity in the Strava app. On desktop it downloads. No Strava API is involved.
 
 ## Next season
 Change the dates in `runmas_season()` (SQL) and `SEASON` (app.js).
