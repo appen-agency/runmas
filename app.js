@@ -334,6 +334,7 @@ function renderOnboarding() {
         <button class="btn block" type="submit">${p ? "Save" : "Let's go"}</button>
         ${p ? `<button class="btn ghost block" type="button" id="cancel">Cancel</button>` : ""}
       </form>
+      <p class="center small" style="margin-top:20px"><button class="link" type="button" id="deleteAccount">Delete my account</button></p>
     </section>`;
   document.getElementById("profileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -345,6 +346,15 @@ function renderOnboarding() {
     });
   });
   document.getElementById("cancel")?.addEventListener("click", renderDashboard);
+  document.getElementById("deleteAccount").addEventListener("click", async (e) => {
+    if (!confirm("Delete your account? This permanently removes your email, profile and every run you've logged. It can't be undone.")) return;
+    await busy(e.currentTarget, async () => {
+      const { error } = await sb.rpc("delete_account");
+      if (error) return fail(error);
+      await sb.auth.signOut({ scope: "local" }); // the user no longer exists server-side
+      toast("Your account has been deleted. 🎄");
+    });
+  });
 }
 
 function todayCardHTML(st) {

@@ -14,7 +14,7 @@ create table if not exists public.flocks (
   id          uuid primary key default gen_random_uuid(),
   name        text not null check (char_length(name) between 2 and 40),
   invite_code text not null unique default upper(substr(md5(gen_random_uuid()::text), 1, 6)),
-  created_by  uuid not null references auth.users(id) on delete cascade,
+  created_by  uuid references auth.users(id) on delete set null,  -- flock outlives its creator
   created_at  timestamptz not null default now()
 );
 
@@ -52,6 +52,12 @@ create table if not exists public.logs (
 -- Safe to re-run on a database created before distance bonuses existed
 alter table public.logs add column if not exists amount numeric(7,2) check (amount is null or amount > 0);
 alter table public.logs add column if not exists bonus int not null default 0 check (bonus between 0 and 12);
+
+-- Safe to re-run on a database where deleting a creator deleted their flock
+alter table public.flocks alter column created_by drop not null;
+alter table public.flocks drop constraint if exists flocks_created_by_fkey;
+alter table public.flocks add constraint flocks_created_by_fkey
+  foreign key (created_by) references auth.users(id) on delete set null;
 
 create index if not exists logs_run_date_idx on public.logs (run_date);
 create index if not exists attempts_player_idx on public.attempts (player_id, created_at desc);
@@ -221,6 +227,16 @@ language sql security definer set search_path = public as $$
   update players set flock_id = null where id = auth.uid();
 $$;
 
+-- ───────────────────────── Account deletion ─────────────────────────
+-- Deleting the auth user cascades to players, attempts and logs.
+create or replace function public.delete_account()
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
 -- ───────────────────────── Public reads ─────────────────────────
 -- Gifts: completing day N earns N(N+1)/2 (that verse of the song), +1 per side quest.
 -- Plus up to 12 a day in distance bonus. A full streak is 364 gifts before bonuses.
@@ -277,11 +293,13 @@ revoke all on function public.log_day(boolean, boolean, text, numeric) from publ
 revoke all on function public.create_flock(text)                 from public, anon;
 revoke all on function public.join_flock(text)                   from public, anon;
 revoke all on function public.leave_flock()                      from public, anon;
+revoke all on function public.delete_account()                   from public, anon;
 grant execute on function public.save_player(text, text, text)   to authenticated;
 grant execute on function public.log_day(boolean, boolean, text, numeric) to authenticated;
 grant execute on function public.create_flock(text)              to authenticated;
 grant execute on function public.join_flock(text)                to authenticated;
 grant execute on function public.leave_flock()                   to authenticated;
+grant execute on function public.delete_account()                to authenticated;
 grant execute on function public.leaderboard(uuid, int)          to anon, authenticated;
 grant execute on function public.runmas_stats()                  to anon, authenticated;
 grant execute on function public.runmas_season()                 to anon, authenticated;

@@ -152,3 +152,4 @@ table.lb { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .daylist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid #ffffff14; }
 .daylist .right { white-space: nowrap; color: var(--gold); font-weight: 700; }
 .daylist .link { text-decoration: none; font-size: 1.2rem; margin-left: 6px; }
+.foot a { color: inherit; }
