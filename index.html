@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The 12 Days of Runmas</title>
+  <meta name="description" content="A festive running streak. Pick any 12 days in a row in December, run the verse, collect all 364 gifts.">
+  <meta property="og:title" content="The 12 Days of Runmas">
+  <meta property="og:description" content="Pick any 12 consecutive days in December. Run the verse. Collect all 364 gifts.">
+  <meta name="theme-color" content="#0f2a1f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">🎄 Runmas</a>
+    <button id="signOut" class="link hidden" type="button">Sign out</button>
+  </header>
+
+  <main id="app" aria-live="polite">
+    <p class="loading">Warming up the mince pies…</p>
+  </main>
+
+  <footer class="foot">
+    <p>Runs on the honour system. Santa is watching. 🎅</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
